@@ -31,6 +31,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2f6fb3;outline-offse
 <style>
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px max(16px,2vw);background:var(--strip);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.15)}
 .bar h1{margin:0 auto 0 0;font:22px/1.1 "Alfa Slab One",Georgia,serif;color:var(--red)}
+.bar h1 a{color:inherit;text-decoration:none}.bar h1 a:hover{text-decoration:underline;text-underline-offset:4px}
 .bar nav{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:40px;padding:6px 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);font-weight:700;font-size:15px}
 .btn:hover{background:#fff8e6}
@@ -39,8 +40,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #2f6fb3;outline-offse
 .btn kbd{font:12px "Courier Prime",monospace;border:1px solid var(--soft);border-radius:3px;padding:0 4px;margin-left:6px;color:var(--soft)}
 </style>
 <header class="bar">
-  <h1>Setter Family Cookbook</h1>
+  <h1><a href="#page-0" id="bHome" title="Back to the cover">Setter Family Cookbook</a></h1>
   <nav aria-label="Book tools">
+    <button class="btn" id="bCover">Cover</button>
     <button class="btn" id="bToc">Contents</button>
     <button class="btn" id="bSearch">Search<kbd>/</kbd></button>
     <button class="btn" id="bEars">Folded corners</button>
@@ -706,6 +708,7 @@ document.addEventListener('click',e=>{
 $('#prev').addEventListener('click',()=>turnTo(cur-1));
 $('#next').addEventListener('click',()=>turnTo(cur+1));
 $('#bToc').addEventListener('click',()=>go(specials.toc));
+$('#bCover').addEventListener('click',()=>go(0));$('#bHome').addEventListener('click',e=>{e.preventDefault();go(0)});
 $('#bSearch').addEventListener('click',()=>openPanel('search'));
 $('#bEars').addEventListener('click',()=>openPanel('ears'));
 $('#bAdd').addEventListener('click',()=>openForm(null));
