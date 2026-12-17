@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setter Family Cookbook</title>
+<meta name="description" content="Setter Family Cookbook: the family cookbook, with every recipe from the spiral-bound original plus new family additions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE everyday heirloom: warm, a little worn, easy to cook from
+   IDEA a cloth-bound family cookbook with divider tabs, open on a gingham tablecloth
+   PICTURE the book itself, a two-page spread that turns like paper (one page on phones)
+   COLOUR tomato-red gingham ground, kraft-cream paper, tomato ink, butter/blue/pink tabs
+   TYPE Alfa Slab One titles + Courier Prime typewriter text + Caveat handwriting for notes
+   LAYOUT paper toolbar strip, book centered with arrows either side; phones: book then nav row */
+:root{color-scheme:light dark;--cloth:light-dark(#fbf6ee,#2a1412);--check:light-dark(rgba(196,58,44,.42),rgba(150,40,32,.55));--paper:#f5ecd6;--paper2:#ebdfc2;--ink:#2b2118;--red:#b8352a;--soft:#6d5a45;--strip:light-dark(#f7efdc,#e6d9bc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "Courier Prime","Courier New",monospace;overflow-x:clip;background-color:var(--cloth);background-image:linear-gradient(90deg,var(--check) 50%,transparent 50%),linear-gradient(var(--check) 50%,transparent 50%);background-size:44px 44px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #2f6fb3;outline-offset:2px}
+.hand{font-family:Caveat,"Segoe Print",cursive}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px max(16px,2vw);background:var(--strip);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.15)}
+.bar h1{margin:0 auto 0 0;font:22px/1.1 "Alfa Slab One",Georgia,serif;color:var(--red)}
+.bar nav{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:6px 12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);font-weight:700;font-size:15px}
+.btn:hover{background:#fff8e6}
+.btn.add{background:var(--red);border-color:var(--red);color:#fff}
+.btn.add:hover{background:#9c2a20}
+.btn kbd{font:12px "Courier Prime",monospace;border:1px solid var(--soft);border-radius:3px;padding:0 4px;margin-left:6px;color:var(--soft)}
+</style>
+<header class="bar">
+  <h1>Setter Family Cookbook</h1>
+  <nav aria-label="Book tools">
+    <button class="btn" id="bToc">Contents</button>
+    <button class="btn" id="bSearch">Search<kbd>/</kbd></button>
+    <button class="btn" id="bEars">Folded corners</button>
+    <button class="btn" id="bRand">What's for supper?</button>
+    <button class="btn add" id="bAdd">+ Add a recipe</button>
+  </nav>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:auto auto auto;grid-template-areas:"book book book" "prev ind next";justify-content:center;justify-items:center;align-items:center;gap:8px 14px;padding:14px 8px 6px}
+.arrow{grid-area:prev;justify-self:end;width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:var(--paper);font-size:24px;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.arrow.nx{grid-area:next;justify-self:start}
+.arrow:disabled{opacity:.35;cursor:default}
+#ind{grid-area:ind;justify-self:center;background:var(--paper);padding:2px 14px;border-radius:20px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.book{grid-area:book;position:relative;isolation:isolate;width:min(1700px,calc(100vw - 100px),calc((100svh - 128px)*1.44));margin-right:64px;aspect-ratio:1.44;perspective:2600px;transition:transform .6s ease;touch-action:pan-y}
+.book::before{content:"";position:absolute;inset:-10px -66px -10px -10px;z-index:-1;border-radius:8px 14px 14px 8px;background-color:#8f281f;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15),0 22px 40px rgba(0,0,0,.45);transition:left .6s ease,right .6s ease}
+.book::after{content:"";position:absolute;top:-2px;bottom:-2px;right:-6px;width:6px;z-index:-1;background:repeating-linear-gradient(90deg,#efe3c6 0 1px,#cbbb93 1px 2px);border-radius:0 3px 3px 0}
+.book.cf::before{left:calc(50% - 10px)}
+.book.cb::before{right:calc(50% - 10px)}
+.book.cb::after{display:none}
+.book.cf{transform:translateX(-25%)}
+.book.cb{transform:translateX(25%)}
+.half{position:absolute;top:0;bottom:0;width:50%;container-type:inline-size}
+.half.L{left:0}.half.R{left:50%}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;pointer-events:none;z-index:5}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:inline-size}
+.face.b{transform:rotateY(180deg)}
+.sh{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,20,0,.4),rgba(40,20,0,.08) 60%,rgba(255,255,255,.1))}
+.tabs{position:absolute;left:calc(100% + 4px);top:3%;bottom:3%;display:flex;flex-direction:column;justify-content:space-between;gap:5px;transition:opacity .3s}
+.book.cb .tabs{opacity:0;pointer-events:none}
+.tab{writing-mode:vertical-rl;width:44px;flex:1 1 0;min-height:0;max-height:150px;padding:4px 0;overflow:hidden;border:0;border-radius:0 8px 8px 0;background:var(--c);color:#fff;font:700 14px/1 "Courier Prime",monospace;letter-spacing:-.01em;box-shadow:2px 2px 0 rgba(0,0,0,.2);transition:width .2s}
+.tab.dk{color:var(--ink)}
+.tab:hover,.tab.on{width:54px}
+.one .stage,.stage.one{grid-template-columns:auto 1fr auto;grid-template-areas:"book book book" "prev ind next"}
+.stage.one .book{width:min(calc(100vw - 16px),calc((100svh - 160px)*.8));aspect-ratio:.8;justify-self:center}
+.stage.one .half.L,.stage.one .tabs{display:none}
+.stage.one .book::before{inset:-8px;border-radius:10px}
+.stage.one .book::after{display:none}
+.stage.one .half.R,.stage.one .leaf{left:0;width:100%}
+.stage.one .book.cf,.stage.one .book.cb{transform:none}
+.stage.one .arrow.nx{margin-left:0}
+.stage.one .book{margin-right:0}
+</style>
+<main class="stage" id="stage">
+  <button class="arrow" id="prev" aria-label="Previous page">&#8592;</button>
+  <div class="book" id="book">
+    <div class="half L" id="hl"></div>
+    <div class="half R" id="hr"></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <button class="arrow nx" id="next" aria-label="Next page">&#8594;</button>
+  <div id="ind" aria-live="polite">Opening the book…</div>
+</main>
+
+<style>
+.pg{position:absolute;inset:0;background:var(--paper);color:var(--ink);font-size:clamp(14px,3.2cqi,20px);overflow:hidden;background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.5),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(160,120,60,.12),transparent 55%)}
+.pg.R{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 22px -14px rgba(60,35,10,.35),1px 1px 0 #d8caa9,2px 2px 0 #c7b892,3px 3px 0 #d8caa9,4px 4px 0 #c2b38c,0 16px 30px rgba(0,0,0,.35)}
+.pg.L{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 22px -14px rgba(60,35,10,.35),-1px 1px 0 #d8caa9,-2px 2px 0 #c7b892,-3px 3px 0 #d8caa9,-4px 4px 0 #c2b38c,0 16px 30px rgba(0,0,0,.35)}
+.in{position:absolute;inset:0 0 5% 0;padding:6% 7.5% 2%;overflow:auto;scrollbar-width:thin;scrollbar-color:#cdbb94 transparent}
+.pn{position:absolute;bottom:2%;left:0;right:0;text-align:center;font-size:14px;color:var(--soft)}
+.pg h2.cont{font-size:clamp(18px,4.6cqi,28px)}
+.pg h2{font:clamp(24px,7.2cqi,44px)/1.05 "Alfa Slab One",Georgia,serif;color:var(--red);margin:0 0 .4em;text-wrap:balance}
+.pg h3{font:700 1em "Courier Prime",monospace;margin:.8em 0 .3em;border-bottom:1.5px dashed #b9a57e;padding-bottom:3px}
+.pg button.link{display:flex;width:100%;align-items:baseline;gap:6px;padding:4px 0;border:0;background:none;text-align:left;min-height:32px}
+.link i{flex:1;border-bottom:2px dotted #b9a57e;transform:translateY(-4px)}
+.link b{white-space:nowrap}
+.link:hover span{color:var(--red);text-decoration:underline}
+.toc,.mini,.idx{list-style:none;margin:0;padding:0}
+.toc .ts{margin-top:.25em;font-weight:700;color:var(--red)}
+.toc .tr{padding-left:1.4em}
+.idx .lt{font:clamp(18px,4.8cqi,24px) "Alfa Slab One",serif;color:var(--red);margin-top:.5em}
+</style>
+
+<style>
+.cover,.back{background-color:#962a22;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 40% 30%,rgba(255,255,255,.12),transparent 70%)}
+.cover{border-radius:4px 12px 12px 4px!important;box-shadow:inset 14px 0 16px -8px rgba(0,0,0,.45),3px 3px 0 #6e1d17,0 20px 40px rgba(0,0,0,.45)!important}
+.back{border-radius:12px 4px 4px 12px!important;box-shadow:inset -14px 0 16px -8px rgba(0,0,0,.45),-3px 3px 0 #6e1d17,0 20px 40px rgba(0,0,0,.45)!important}
+.cloth{position:absolute;inset:6%;border:2px solid rgba(245,220,170,.55);border-radius:6px;display:grid;place-items:center;text-align:center;color:#f3d9a8}
+.label{width:78%;padding:9% 6%;background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6.5px var(--red),0 3px 8px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.label h2{font-size:clamp(26px,9cqi,52px);margin:.25em 0}
+.label p{margin:0;font-size:clamp(17px,4.6cqi,24px);line-height:1.15}
+.emb{position:absolute;bottom:7%;font:clamp(14px,3.6cqi,18px) "Alfa Slab One",serif;letter-spacing:.04em;opacity:.8}
+.in .plate{border:1.5px solid var(--ink);padding:6%;text-align:center;margin-bottom:1.2em;background:#fbf4e2}
+.in .plate small{display:block;font-size:.85em;color:var(--soft)}
+.in .plate .hand{font-size:clamp(28px,8cqi,44px);color:#1f3f78;line-height:1.1}
+.how li{margin:.3em 0}
+.tbox{border:1.5px solid var(--ink);padding:4% 5%;background:#fbf4e2}
+.ttt{margin:0;padding-left:1.8em;font-size:.8em;line-height:1.25}
+.ttt li{margin:.25em 0}
+.sample{font-size:13px;color:var(--soft);font-style:italic}
+</style>
+
+<style>
+.secpg{text-align:center}
+.secband{position:absolute;top:0;left:0;right:0;height:14px}
+.secpg .art{width:30%!important}
+.secpg h2{margin-bottom:.1em!important}
+.secpg .hand{margin:0 0 .2em!important}
+.secpg .cnt{margin:0 0 .6em}
+.mini .link span{text-align:left}
+.secpg .art{width:62%;margin:0 auto .6em}
+.secpg .art svg{width:100%;height:auto;display:block}
+.secpg h2{font-size:clamp(30px,10cqi,58px);color:var(--c)}
+.secpg .hand{font-size:clamp(20px,5.4cqi,28px);line-height:1.15;margin:0 0 1em}
+.secpg .mini{text-align:left;max-width:30em;margin:0 auto}
+.secpg .cnt{color:var(--soft);margin:0 0 1em}
+.secpg .list{border:1.5px solid var(--c);color:var(--ink);background:none;border-radius:5px;padding:8px 14px;min-height:40px;font-weight:700}
+.secpg .band{position:absolute;top:0;left:0;right:0;height:14px;background:var(--c)}
+</style>
+
+<style>
+.rec .from{font-size:clamp(20px,5.6cqi,32px);color:#1f3f78;line-height:1;margin-bottom:.2em}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.92em;color:var(--soft)}
+.sc{display:inline-flex;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden}
+.sc button{border:0;background:none;padding:3px 9px;min-height:32px;font-weight:700}
+.sc button+button{border-left:1.5px solid var(--ink)}
+.sc button.on{background:var(--ink);color:var(--paper)}
+.ing{list-style:none;margin:0;padding:0}
+.ing button{display:flex;gap:.6em;width:100%;text-align:left;border:0;background:none;padding:2px 0;min-height:28px;align-items:baseline}
+.ing button::before{content:"";flex:none;width:.85em;height:.85em;border:1.5px solid var(--ink);border-radius:2px;transform:translateY(.1em)}
+.ing button.ck{color:#9a8a72;text-decoration:line-through}
+.ing button.ck::before{background:var(--red);border-color:var(--red);box-shadow:inset 0 0 0 2px var(--paper)}
+.steps{margin:0;padding-left:1.5em}
+@container (min-width:440px){.ing{column-count:2;column-gap:1.6em}.ing li{break-inside:avoid}.ing.grp{column-count:1}}
+.ing .ih{font-weight:700;color:var(--red);margin:.6em 0 .1em}
+.foot{margin-top:.8em;font-size:.88em;color:var(--soft)}.foot p{margin:.2em 0}
+.steps li{margin:.25em 0}
+.note{position:relative;margin:1.4em 4% .6em;padding:.8em 1em;background:#fff9d7;transform:rotate(-1.4deg);font-size:clamp(19px,5cqi,25px);line-height:1.15;color:#1f3f78;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.note::before{content:"";position:absolute;top:-10px;left:40%;width:70px;height:20px;background:rgba(235,225,190,.75);transform:rotate(3deg)}
+.copy{margin:.8em .5em 0 0;border:1.5px dashed var(--soft);background:none;border-radius:5px;padding:5px 12px;min-height:36px;font-size:.9em}
+.added{display:inline-block;transform:rotate(-3deg);border:2px solid #2f6fb3;color:#2f6fb3;border-radius:4px;padding:0 8px;font-weight:700;font-size:.85em}
+.unsure{margin-top:.8em;font-size:.85em;color:#8a5a1a;border-left:3px solid #e3b24f;padding-left:8px}
+.ear{position:absolute;top:0;width:46px;height:46px;border:0;padding:0;background:none;z-index:2}
+.R .ear{right:0}.L .ear{left:0}
+.ear::after{content:"";position:absolute;inset:0;opacity:.25;transition:opacity .2s}
+.R .ear::after{background:linear-gradient(225deg,transparent 50%,#d9c69e 50%);border-bottom-left-radius:4px}
+.L .ear::after{background:linear-gradient(135deg,transparent 50%,#d9c69e 50%);border-bottom-right-radius:4px}
+.ear:hover::after{opacity:.6}
+.ear.on::after{opacity:1;box-shadow:-2px 3px 4px rgba(0,0,0,.2)}
+.stain{position:absolute;pointer-events:none;border-radius:50%;mix-blend-mode:multiply}
+.stain.ring{width:30cqi;height:30cqi;right:6%;bottom:9%;border:2.5cqi solid rgba(140,90,40,.14);box-shadow:inset 0 0 6px rgba(140,90,40,.18)}
+.stain.splat{width:16cqi;height:12cqi;left:62%;top:30%;background:radial-gradient(circle at 40% 40%,rgba(190,110,40,.16),rgba(190,110,40,.05) 60%,transparent 70%)}
+.npg{display:flex;flex-direction:column}
+.ntext{flex:1;width:100%;min-height:0;resize:none;border:0;outline:0;padding:0;margin:0;background:repeating-linear-gradient(transparent 0 calc(1.6em - 1px),#c7d6e8 calc(1.6em - 1px) 1.6em);background-attachment:local;font:500 clamp(20px,5cqi,30px)/1.6em Caveat,"Segoe Print",cursive;color:#1f3f78}
+.ntext:focus{background-color:rgba(255,255,255,.25)}
+.ntext::placeholder{color:#8aa0bd}
+.nstat{font-size:13px;color:var(--soft);min-height:1.2em;text-align:right}
+.lines{height:85%;background:repeating-linear-gradient(transparent 0 calc(1.9em - 1px),#c7d6e8 calc(1.9em - 1px) 1.9em)}
+</style>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(30,15,5,.55);display:grid;place-items:start center;padding:6vh 16px;z-index:20}
+#ov[hidden]{display:none}
+.card{width:min(620px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4);background-image:linear-gradient(transparent 62px,#e9a2a2 62px,#e9a2a2 64px,transparent 64px)}
+.card-h{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;height:62px}
+.card-h h2{margin:0;font:24px "Alfa Slab One",serif;color:var(--red)}
+.card-b{padding:16px 18px 18px;overflow:auto}
+#q{width:100%;font:16px "Courier Prime",monospace;padding:12px;border:1.5px solid var(--ink);border-radius:5px;background:#fffaf0;color:var(--ink)}
+.res{list-style:none;margin:12px 0 0;padding:0}
+.res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px dashed #c9b58c;background:none;padding:10px 4px;min-height:44px}
+.res button:hover{background:#fff6dd}
+.res b{color:var(--red)}
+.res small{display:block;color:var(--soft);font-size:13px}
+.res mark{background:#ffe08a;color:inherit}
+.empty{color:var(--soft);padding:12px 4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:6px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
+@media(max-width:600px){.bar{padding:6px 10px}.bar h1{font-size:19px;width:100%}.bar nav{gap:6px}.btn{font-size:13px;padding:6px 9px;min-height:40px}.btn kbd{display:none}.stage{padding-top:16px}}
+</style>
+<style>
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.flt select{flex:1 1 180px}
+select,.fm input,.fm textarea{font:16px "Courier Prime",monospace;padding:10px;border:1.5px solid var(--ink);border-radius:5px;background:#fffaf0;color:var(--ink);min-height:44px;width:100%}
+.more{color:var(--soft);font-size:13px;padding:8px 4px}
+.fm{display:grid;gap:14px}
+.fm label{display:grid;gap:4px;font-weight:700}
+.fm label small{font-weight:400;color:var(--soft);font-size:13px}
+.fm textarea{min-height:140px;resize:vertical;line-height:1.45}
+.fm select{height:44px;padding:0 10px}
+.fm .row{align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fm .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.fm .del{margin-right:auto;border-color:#9c2a20;color:#9c2a20}
+.fm .err{color:#9c2a20;font-size:14px}
+.savenote{font-size:13px;color:var(--soft)}
+#fo[hidden]{display:none!important}
+@media(max-width:600px){.fm .row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="ov" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="ovt">
+    <div class="card-h"><h2 id="ovt">Search</h2><button class="btn" id="ovx">Close</button></div>
+    <div class="card-b">
+      <div id="sbox">
+        <label for="q" class="sample">Search titles, ingredients, directions and who it came from</label>
+        <input id="q" type="search" autocomplete="off" placeholder="Try rhubarb, hot dish or Auntie Max">
+        <div class="flt"><select id="fSec" aria-label="Section"></select><select id="fCook" aria-label="Cook"></select></div>
+      </div>
+      <ul class="res" id="res"></ul>
+    </div>
+  </div>
+</div>
+<div id="fo" class="ovl" hidden style="position:fixed;inset:0;background:rgba(30,15,5,.55);display:grid;place-items:start center;padding:4vh 16px;z-index:25">
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="fot" style="width:min(720px,100%);max-height:92vh">
+    <div class="card-h"><h2 id="fot">Add a recipe</h2><button class="btn" id="fox">Close</button></div>
+    <form class="card-b fm" id="fm" novalidate>
+      <label>Recipe name<input id="fTitle" required autocomplete="off" placeholder="Grandma's Rhubarb Crunch"></label>
+      <div class="row">
+        <label>Cook<input id="fBy" list="cooks" autocomplete="off" placeholder="Who makes it?"><small>Pick a name or type a new one. Two cooks: "Pat Setter and Don Setter".</small></label>
+        <label>Category<select id="fSecSel"></select><input id="fSecNew" placeholder="New category name" hidden></label>
+      </div>
+      <div class="row">
+        <label>Makes or serves<input id="fYield" placeholder="Serves 8, or Makes 2 dozen"></label>
+        <label>Original book page<input id="fOp" inputmode="numeric" placeholder="Leave blank if new"></label>
+      </div>
+      <label>Ingredients<textarea id="fIng" placeholder="2 c. flour&#10;1 tsp. baking soda&#10;#Frosting&#10;1 c. powdered sugar"></textarea><small>One per line. Start a line with # for a heading, like #Frosting.</small></label>
+      <label>Directions<textarea id="fSteps" placeholder="Mix the dry ingredients.&#10;&#10;Bake at 350° for 25 minutes."></textarea><small>Leave a blank line between steps.</small></label>
+      <label>Notes or memories<textarea id="fNote" style="min-height:70px" placeholder="Always made this for the 4th of July."></textarea><small>Shows up as a handwritten note on the page.</small></label>
+      <p class="err" id="fErr" hidden></p>
+      <div class="acts"><button type="button" class="btn del" id="fDel" hidden>Delete recipe</button><button type="button" class="btn" id="fCancel">Cancel</button><button type="submit" class="btn add" id="fSave">Save to the book</button></div>
+      <p class="savenote" id="fNoteSave"></p>
+    </form>
+  </div>
+</div>
+<datalist id="cooks"></datalist>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===== Firebase settings: paste the firebaseConfig object from
+   Firebase console > Project settings > Your apps > Web app ===== */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCV3-6f3_gbc8G9zPx_54MB292V3UErGMs",
+  authDomain: "setter-family-cookbook.firebaseapp.com",
+  projectId: "setter-family-cookbook",
+  storageBucket: "setter-family-cookbook.firebasestorage.app",
+  messagingSenderId: "134515394512",
+  appId: "1:134515394512:web:736fdf35931235d406dbd5"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const S0=[
+ {id:'appetizers',name:'Appetizers',tab:'Appetizers',c:'#d99a17',dk:1,ic:'cheese',blurb:'Something to nibble on while supper finishes.'},
+ {id:'breads',name:'Breads & Rolls',tab:'Breads',c:'#b8732e',ic:'loaf',blurb:'Warm from the oven, gone by noon.'},
+ {id:'cakes',name:'Cakes & Cookies',tab:'Cakes',c:'#c2577f',ic:'cookie',blurb:'For the cookie jar and the bake sale.'},
+ {id:'desserts',name:'Desserts',tab:'Desserts',c:'#8e4fa0',ic:'pie',blurb:'Save room. You were warned.'},
+ {id:'mains',name:'Main Dishes',tab:'Mains',c:'#b8352a',ic:'pot',blurb:'The ones that got everybody to the table on time.'},
+ {id:'soups',name:'Soups & Salads',tab:'Soups',c:'#2f6fb3',ic:'bowl',blurb:'Ladled, tossed and passed around.'},
+ {id:'veg',name:'Vegetables',tab:'Veggies',c:'#4f8a3c',ic:'carrot',blurb:'From the garden, more or less.'},
+ {id:'potpourri',name:'Potpourri',tab:'Potpourri',c:'#2f8f8a',ic:'jar',blurb:'Dressings, gravies, drinks and the odds and ends.'}
+];
+const IC={
+ cheese:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M20 62L110 24l30 26v40H20z" fill="#f6d36b"/><path d="M20 62h120M110 24l30 26"/><circle cx="48" cy="76" r="6" fill="#fffdf6"/><circle cx="88" cy="72" r="8" fill="#fffdf6"/><circle cx="118" cy="80" r="5" fill="#fffdf6"/><circle cx="72" cy="48" r="5" fill="#fffdf6"/></svg>',
+ loaf:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M22 96V58c0-30 116-30 116 0v38z" fill="color-mix(in srgb,currentColor 14%,transparent)"/><path d="M14 98h132" stroke-width="4"/><path d="M50 44l10 14M74 38l10 16M98 40l10 16"/></svg>',
+ cookie:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3"><circle cx="62" cy="58" r="36" fill="#e9c38a"/><circle cx="112" cy="66" r="26" fill="#e9c38a"/><g fill="#5a3a22" stroke="none"><circle cx="50" cy="46" r="5"/><circle cx="72" cy="64" r="5"/><circle cx="54" cy="74" r="4"/><circle cx="76" cy="40" r="4"/><circle cx="108" cy="58" r="4"/><circle cx="120" cy="74" r="4"/></g></svg>',
+ pie:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><ellipse cx="80" cy="66" rx="66" ry="28" fill="color-mix(in srgb,currentColor 14%,transparent)"/><ellipse cx="80" cy="60" rx="56" ry="22" fill="#f3d49a"/><path d="M42 48l60 30M62 42l56 28M98 42l-56 32M118 50l-48 26" stroke-width="2.5"/></svg>',
+ pot:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M30 50h100v38a12 12 0 0 1-12 12H42a12 12 0 0 1-12-12z" fill="color-mix(in srgb,currentColor 14%,transparent)"/><path d="M30 60H16M130 60h14" stroke-width="7"/><path d="M26 48c10-14 98-14 108 0z" fill="#fffdf6"/><circle cx="80" cy="36" r="5" fill="currentColor"/><path d="M58 22c-5-6 5-10 0-17M80 18c-5-6 5-10 0-15M102 22c-5-6 5-10 0-17" stroke-width="2.5" opacity=".6"/></svg>',
+ bowl:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 50h120c0 30-26 48-60 48S20 80 20 50z" fill="color-mix(in srgb,currentColor 14%,transparent)"/><path d="M60 98h40"/><path d="M110 50L136 12" stroke-width="5"/><path d="M58 34c-5-6 5-10 0-17M80 30c-5-6 5-10 0-15" stroke-width="2.5" opacity=".6"/></svg>',
+ carrot:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M40 92L104 34c10-8 24 6 16 16L58 102z" fill="#ec8a3c"/><path d="M110 36c4-16 14-24 26-26-2 12-10 22-26 26zM112 40c12-8 26-6 34 2-12 6-24 6-34-2z" fill="color-mix(in srgb,currentColor 40%,transparent)"/><path d="M70 70l8 6M86 56l8 6M58 84l6 5"/></svg>',
+ jar:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3"><rect x="52" y="24" width="56" height="14" rx="3" fill="color-mix(in srgb,currentColor 30%,transparent)"/><path d="M48 38h64v56a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8z" fill="color-mix(in srgb,currentColor 12%,transparent)"/><rect x="60" y="58" width="40" height="24" rx="2" fill="#fffdf6"/></svg>',
+ clover:'<svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="3"><g fill="color-mix(in srgb,currentColor 25%,transparent)"><circle cx="80" cy="34" r="18"/><circle cx="60" cy="56" r="18"/><circle cx="100" cy="56" r="18"/></g><path d="M80 58c0 20 6 34 18 44" stroke-width="4" stroke-linecap="round"/></svg>'
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let ears=new Set(LS.get('fc-ears',[]));
+const saveEars=()=>LS.set('fc-ears',[...ears]);
+const scale={},checked=new Set();
+
+/* ---- data ---- */
+let BASE=[],DOCS=new Map(),LOCAL=LS.get('fc-local',{}),R=[],S=[],db=null,auth=null,me=null;
+const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+function merge(){
+  const docs=[...DOCS.values(),...Object.values(LOCAL)];
+  const edits=new Map(),adds=[];
+  docs.forEach(d=>{if(!d||!d.title)return;if(d.kind==='edit')edits.set(d.base,d);else if(d.kind==='add')adds.push(d)});
+  S=S0.map(s=>({...s}));
+  const known=new Set(S.map(s=>s.id));
+  adds.forEach(d=>{if(!known.has(d.s)){known.add(d.s);S.push({id:d.s,name:d.sname||d.s,tab:(d.sname||d.s).split(' ')[0],c:'#7a6a55',ic:'jar',blurb:'Added by the family.',custom:1})}});
+  const base=BASE.map(r=>{const e=edits.get(r.id);return e?{...r,...pick(e),edited:1}:r});
+  R=[];S.forEach(s=>{R.push(...base.filter(r=>r.s===s.id));R.push(...adds.filter(d=>d.s===s.id).sort((a,b)=>(a.at||0)-(b.at||0)).map(d=>({...pick(d),id:d.id,s:d.s,added:d.at||1,op:d.op||null})))});
+}
+const pick=d=>({title:d.title,by:d.by||'',s:d.s,yield:d.yield||'',ing:d.ing||[],steps:d.steps||[],note:d.note||'',op:d.op??null,foot:d.foot,unsure:d.unsure});
+const secOf=id=>S.find(s=>s.id===id)||{name:id,c:'#777'};
+const cleanName=n=>n.replace(/\s*\((both deceased|from [^)]*memory)\)\s*$/i,'').trim();
+const cookNames=r=>{const b=(r.by||'').trim();if(!b)return[];const parts=b.split(/\s+and\s+/);return [...new Set((parts.length>1&&parts.every(p=>p.trim().split(/\s+/).length>=2)?parts.map(p=>p.trim()):[b]).map(cleanName))]};
+
+/* ---- book pages ---- */
+let P=[],at={},specials={},rno={};
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+function measEl(){let m=$('#meas');if(!m){m=document.createElement('div');m.id='meas';m.className='half R';m.setAttribute('aria-hidden','true');m.style.cssText='visibility:hidden;pointer-events:none;z-index:-5';book.appendChild(m)}return m}
+function units(html){
+  const m=measEl();m.innerHTML=html;fitBase(m);
+  const inn=m.querySelector('.in');if(!inn)return{all:true,fit:0,els:[]};
+  const lim=inn.getBoundingClientRect().top+inn.clientHeight-parseFloat(getComputedStyle(inn).paddingBottom)+1;
+  const els=[...inn.querySelectorAll('[data-u]')];
+  let fit=0;for(const e of els){if(e.getBoundingClientRect().bottom<=lim)fit++;else break}
+  return{all:inn.scrollHeight<=inn.clientHeight+1,fit,els};
+}
+function fitsAt(px){const m=$('#meas'),pg=m&&m.querySelector('.pg'),inn=m&&m.querySelector('.in');if(!inn)return true;const cur=parseFloat(getComputedStyle(pg).fontSize);if(cur<=px)return false;pg.style.fontSize=px+'px';const ok=inn.scrollHeight<=inn.clientHeight+1;pg.style.fontSize='';return ok}
+function paginate(items,mk){
+  const out=[];let i=0,first=true;
+  while(i<items.length){
+    const u=units(renderPage(mk(items.slice(i,i+80),first),1));
+    let k=u.all?Math.min(80,items.length-i):Math.max(1,u.fit);
+    while(k>1&&items[i+k-1]&&items[i+k-1].t==='h'||k>1&&items[i+k-1]&&items[i+k-1].t==='l')k--;
+    out.push(mk(items.slice(i,i+k),first));i+=k;first=false;
+  }
+  if(!out.length)out.push(mk([],true));
+  return out;
+}
+function splitRecipe(r){
+  const n=r.ing.length,m=r.steps.length,parts=[];
+  let pi=0,ps=0,head=true;
+  const tailN=4;
+  for(let guard=0;guard<20;guard++){
+    const part={k:'rec',r,head,i0:pi,i1:n,s0:ps,s1:m,tail:true,one:false};
+    let u=units(renderPage(part,1));
+    if(u.all||fitsAt(15)){parts.push(part);break}
+    part.one=true;u=units(renderPage(part,1));
+    if(u.all){parts.push(part);break}
+    const total=(n-pi)+(m-ps);let k=Math.max(1,Math.min(u.fit,total));
+    const ki=Math.min(k,n-pi),ks=k-ki;
+    part.i1=pi+ki;part.s1=ps+ks;part.tail=false;
+    while((part.i1-pi)+(part.s1-ps)>1&&!units(renderPage(part,1)).all){if(part.s1>ps)part.s1--;else part.i1--}
+    parts.push(part);
+    pi=part.i1;ps=part.s1;head=false;
+    if(pi>=n&&ps>=m){const t={k:'rec',r,head:false,i0:n,i1:n,s0:m,s1:m,tail:true,one:true};parts.push(t);break}
+  }
+  parts.forEach((p,i)=>{p.part=i;p.of=parts.length});
+  return parts;
+}
+function build(){
+  rno={};R.forEach((r,i)=>rno[r.id]=i+1);
+  P=[{k:'cover'},{k:'plate'},{k:'howto'}];at={};specials={};
+  const pad=()=>{if(P.length%2===0)P.push({k:'blank'})};
+  const cooks=new Map();R.forEach(r=>cookNames(r).forEach(n=>{if(!cooks.has(n))cooks.set(n,[]);cooks.get(n).push(r)}));
+  const cl=[...cooks].sort((a,b)=>a[0].localeCompare(b[0]));
+  specials.toc=P.length;P.push({k:'toc'});
+  paginate(cl.map(([n,rs])=>({t:'c',n,rs})),(c,first)=>({k:'ctoc',c,first})).forEach(p=>P.push(p));
+  S.forEach(s=>{const rs=R.filter(r=>r.s===s.id);if(!rs.length&&!s.custom)return;pad();
+    at[s.id]=P.length;
+    paginate(rs.map(r=>({t:'r',r})),(c,first)=>first?{k:'sec',s,n:rs.length,c}:{k:'seclist',s,c}).forEach(p=>P.push(p));
+    pad();rs.forEach(r=>{at[r.id]=P.length;splitRecipe(r).forEach(p=>P.push(p));if(P.length%2===0)P.push({k:'rnotes',r})})});
+  const il=[];let last='';
+  [...R].sort((a,b)=>a.title.localeCompare(b.title)).forEach(r=>{const L=(r.title[0]||'#').toUpperCase();if(L!==last){il.push({t:'l',L});last=L}il.push({t:'r',r})});
+  pad();specials.idx=P.length;paginate(il,(c,first)=>({k:'idx',c,first})).forEach(p=>P.push(p));
+  pad();specials.cooks=P.length;
+  const cls=[];cl.forEach(([n,rs])=>{cls.push({t:'h',n});rs.forEach(r=>cls.push({t:'r',r}))});
+  paginate(cls,(c,first)=>({k:'cooks',c,first})).forEach(p=>{p.c.forEach(l=>{if(l.t==='h')at['cook:'+l.n]=P.length});P.push(p)});
+  specials.notes=P.length;P.push({k:'notes',nid:'general'});
+  if(P.length%2===0)P.push({k:'notes',nid:'general-2'});
+  P.push({k:'back'});
+  const m=$('#meas');if(m)m.innerHTML='';
+  $('#tabs').innerHTML=S.filter(s=>at[s.id]!=null).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<button class="tab ${s.dk?'dk':''}" style="--c:${s.c}" data-tab="${esc(s.id)}" data-go="${at[s.id]}" title="${esc(s.name)}">${esc(s.tab)}</button>`).join('');
+  $('#cooks').innerHTML=cl.map(([n])=>`<option value="${esc(n)}">`).join('');
+}
+
+/* ---- quantities ---- */
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+const NUM=/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|[½¼¾⅓⅔⅛])/;
+const val=t=>FR[t]??(t.includes('/')?t.split(/\s+/).reduce((a,p)=>a+(p.includes('/')?p.split('/')[0]/p.split('/')[1]:+p),0):+t);
+const pretty=t=>esc(t).replace(/(\d+)?\s?\b(1\/2|1\/4|3\/4|1\/3|2\/3|1\/8)\b/g,(m,w,f)=>(w?w:'')+{'1/2':'½','1/4':'¼','3/4':'¾','1/3':'⅓','2/3':'⅔','1/8':'⅛'}[f]);
+function parseQ(s){
+  const m1=s.match(NUM);if(!m1)return null;
+  let rest=s.slice(m1[0].length);if(!/^\s/.test(rest)||/^\s*x\s/.test(rest))return null;
+  const a=val(m1[0]);rest=rest.replace(/^\s+/,'');
+  const m2=rest.match(/^to\s+/)&&rest.replace(/^to\s+/,'').match(NUM);
+  if(m2){const r2=rest.replace(/^to\s+/,'').slice(m2[0].length);if(/^\s/.test(r2))return[a,r2.replace(/^\s+/,''),val(m2[0])]}
+  return[a,rest];
+}
+function fmt(n){
+  const opts=[[0,''],[.125,'⅛'],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾'],[1,'']];
+  let w=Math.floor(n),f=n-w,best=opts[0];
+  for(const o of opts)if(Math.abs(o[0]-f)<Math.abs(best[0]-f))best=o;
+  if(best[0]===1){w++;best=opts[0]}
+  if(!w&&!best[1])return '⅛';
+  return (w||'')+best[1];
+}
+function ingHTML(r,x,i){
+  if(x[0]==='§')return `<li class="ih">${esc(x.slice(1))}</li>`;
+  const sc=scale[r.id]||1,q=parseQ(x),k=r.id+':'+i;
+  const txt=q?`<b>${fmt(q[0]*sc)}${q[2]?' to '+fmt(q[2]*sc):''}</b> ${pretty(q[1])}`:pretty(x);
+  return `<li><button data-ck="${esc(k)}" class="${checked.has(k)?'ck':''}" aria-pressed="${checked.has(k)}"><span>${txt}</span></button></li>`;
+}
+let NOTES=LS.get('fc-notes',{});
+const noteBox=(id,ph)=>`<textarea class="ntext" data-note="${esc(id)}" aria-label="Notes" placeholder="${esc(ph)}">${esc((NOTES[id]&&NOTES[id].text)||'')}</textarea><div class="nstat" data-nstat="${esc(id)}">${NOTES[id]&&NOTES[id].text?(db?'Saved for everyone':'Saved on this device'):''}</div>`;
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+
+/* ---- page renderers ---- */
+let mode='two';
+const link=(p,label,extra='')=>`<button class="link" data-go="${p??''}"><span>${label}</span><i></i><b>${extra||p||'000'}</b></button>`;
+function pageAt(j){return P[j]?renderPage(P[j],j):''}
+function renderPage(p,j){
+  const side=mode==='one'?'R':(j%2?'L':'R');
+  const pn=p.k==='rec'?`<div class="pn">Recipe ${rno[p.r.id]}</div>`:'';
+  let b='';
+  if(p.k==='cover')b=`<div class="cloth"><div class="label"><span class="hand" style="font-size:clamp(18px,5cqi,26px);color:var(--soft)">from our kitchen to yours</span><h2>Setter Family Cookbook</h2><p class="hand">Recipes written down<br>so nobody forgets</p></div><div class="emb">Volume one</div></div>`;
+  else if(p.k==='back')b=`<div class="cloth"><div class="emb" style="position:static;font-size:clamp(16px,4.4cqi,22px)">Setter Family Cookbook</div></div>`;
+  else if(p.k==='plate')b=`<div class="in"><div class="plate"><small>This book belongs to</small><div class="hand">the Setter family</div></div><div class="tbox"><h3 style="text-align:center;border:0;font-size:1.1em;margin-top:0">Take Time for 10 Things</h3><ol class="ttt"><li>Take time to Work -- it is the price of success.</li><li>Take time to Think -- it is the source of power.</li><li>Take time to Play -- it is the secret to youth.</li><li>Take time to Read -- it is the foundation of knowledge.</li><li>Take time to Worship -- it is the highway of reverence and washes the dust of earth from our eyes.</li><li>Take time to Help and Enjoy Friends -- it is the source of happiness.</li><li>Take time to Love -- it is the one sacrament of life.</li><li>Take time to Dream -- it hitches the soul to the stars.</li><li>Take time to Laugh -- it is the singing that helps with life&#x27;s loads.</li><li>Take time to Plan -- it is the secret of being able to have time to take time for the first nine things.</li></ol></div></div>${pn}`;
+  else if(p.k==='blank')b=`<div class="in"></div>${pn}`;
+  else if(p.k==='rnotes')b=`<div class="in npg"><h2 class="hand" style="font-family:Caveat,cursive;color:#1f3f78;font-size:clamp(24px,6cqi,36px)">Notes</h2>${noteBox(p.r.id,'Write a note about '+p.r.title+'…')}</div>${pn}`;
+  else if(p.k==='howto')b=`<div class="in"><h2>Using this book</h2><ul class="how" style="text-align:left"><li>Turn pages with the arrows, your arrow keys, or a swipe.</li><li>The colored tabs on the edge open each section's list of recipes.</li><li>The contents pages list every recipe by type and by cook.</li><li>Search finds any recipe by name, ingredient or cook.</li><li>Fold down a page corner to keep your place.</li><li>Tap an ingredient to check it off while you cook.</li><li>Halve or double a recipe with the batch buttons.</li><li>Add your own recipes with the Add a recipe button.</li></ul><p class="sample">Typed up from the spiral-bound original. Each recipe notes its page in the old book.</p></div>${pn}`;
+  else if(p.k==='ctoc')b=`<div class="in"><h2>${p.first?'Contents by cook':'By cook, continued'}</h2><ul class="idx">${p.c.map(l=>`<li data-u>${link(at['cook:'+l.n],esc(l.n),l.rs.length+' recipe'+(l.rs.length===1?'':'s'))}</li>`).join('')}</ul></div>${pn}`;
+  else if(p.k==='toc')b=`<div class="in"><h2>Contents by type</h2><ul class="toc">${S.filter(s=>at[s.id]!=null).map(s=>`<li class="ts">${link(at[s.id],esc(s.name),R.filter(r=>r.s===s.id).length)}</li>`).join('')}<li class="ts">${link(specials.idx,'Index, A to Z','→')}</li><li class="ts">${link(specials.toc+1,'Contents by cook','→')}</li><li class="ts">${link(specials.cooks,'Recipes by cook','→')}</li><li class="ts">${link(specials.notes,'Notes','→')}</li></ul><p class="sample">${R.length} recipes in all.</p></div>${pn}`;
+  else if(p.k==='idx')b=`<div class="in"><h2>${p.first?'Index':'Index, continued'}</h2><ul class="idx">${p.c.map(l=>l.t==='l'?`<li class="lt" data-u>${esc(l.L)}</li>`:`<li data-u>${link(at[l.r.id],esc(l.r.title),rno[l.r.id])}</li>`).join('')}</ul></div>${pn}`;
+  else if(p.k==='cooks')b=`<div class="in"><h2>${p.first?'Recipes by cook':'Recipes by cook, continued'}</h2><ul class="idx">${p.c.map(l=>l.t==='h'?`<li class="lt" style="font-size:1.15em" data-u>${esc(l.n)}</li>`:`<li style="padding-left:1em" data-u>${link(at[l.r.id],esc(l.r.title),rno[l.r.id])}</li>`).join('')}</ul></div>${pn}`;
+  else if(p.k==='notes')b=`<div class="in npg"><h2 class="hand" style="font-family:Caveat,cursive;color:#1f3f78">Notes &amp; new favorites</h2>${noteBox(p.nid,'Jot down anything…')}</div>${pn}`;
+  else if(p.k==='sec'){const s=p.s,first=at[s.id]+1;b=`<div class="in secpg" style="--c:${s.c}"><div class="band"></div><div class="art" style="color:${s.c}">${IC[s.ic]||IC.jar}</div><h2>${esc(s.name)}</h2><p class="hand">${esc(s.blurb)}</p><p class="cnt">${p.n} recipe${p.n===1?'':'s'}</p><ul class="mini">${p.c.map(l=>`<li data-u>${link(at[l.r.id],esc(l.r.title),rno[l.r.id])}</li>`).join('')}</ul></div>${pn}`}
+  else if(p.k==='seclist'){const s=p.s;b=`<div class="in" style="--c:${s.c}"><div class="secband" style="background:${s.c}"></div><h2 style="color:${s.c}">${esc(s.name)}, continued</h2><ul class="mini">${p.c.map(l=>`<li data-u>${link(at[l.r.id],esc(l.r.title),rno[l.r.id])}</li>`).join('')}</ul></div>${pn}`}
+  else if(p.k==='rec'){
+    const r=p.r,sc=scale[r.id]||1,st=hash(r.id)%9;
+    const i0=p.i0??0,i1=p.i1??r.ing.length,s0=p.s0??0,s1=p.s1??r.steps.length,head=p.head!==false,tail=p.tail!==false;
+    const ings=r.ing.slice(i0,i1),sts=r.steps.slice(s0,s1);
+    b=`<button class="ear ${ears.has(r.id)?'on':''}" data-dog="${esc(r.id)}" aria-pressed="${ears.has(r.id)}" aria-label="Fold the corner of this page"></button>
+    <div class="in">${head?`${r.by?`<div class="from hand">From the kitchen of ${esc(r.by)}</div>`:''}<h2>${esc(r.title)}</h2>
+    <div class="meta">${r.yield?`<span>${esc(r.yield)}${sc!==1?` (${sc===.5?'half':'double'} batch)`:''}</span>`:''}${r.op?`<span>Original page ${esc(r.op)}</span>`:''}${r.added?`<span class="added">Added</span>`:''}
+    <span class="sc" role="group" aria-label="Batch size">${[[.5,'½'],[1,'1×'],[2,'2×']].map(([v,l])=>`<button data-sc="${esc(r.id)}|${v}" class="${sc===v?'on':''}">${l}</button>`).join('')}</span></div>`:`<h2 class="cont">${esc(r.title)}, continued</h2>`}
+    ${ings.length?`<h3>You'll need${i0?' (continued)':''}</h3><ul class="ing${p.one||r.ing.some(x=>x[0]==='§')?' grp':''}">${ings.map((x,i)=>ingHTML(r,x,i0+i).replace('<li','<li data-u')).join('')}</ul>`:''}
+    ${sts.length?`<h3>${r.ing.length?'How to make it':'&nbsp;'}${s0?' (continued)':''}</h3><ol class="steps" start="${s0+1}">${sts.map(x=>`<li data-u>${pretty(x)}</li>`).join('')}</ol>`:''}
+    ${tail?`${r.foot&&r.foot.length?`<div class="foot" data-u>${r.foot.map(f=>`<p>${pretty(f)}</p>`).join('')}</div>`:''}
+    ${r.note?`<div class="note hand" data-u>${esc(r.note)}</div>`:''}
+    ${r.unsure&&r.unsure.length&&!r.edited?`<p class="unsure" data-u>Hard to read in the original: ${esc(r.unsure.join('; '))}.</p>`:''}
+`:`<p class="more" style="text-align:right">Continued on the next page →</p>`}</div>
+    ${st===1&&head?'<div class="stain ring"></div>':st===4&&head?'<div class="stain splat"></div>':''}${pn}`;
+  }
+  return `<div class="pg ${side} ${p.k}">${b}</div>`;
+}
+
+/* ---- book state & turning ---- */
+const book=$('#book'),hl=$('#hl'),hr=$('#hr'),stage=$('#stage');
+let cur=0,busy=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const narrow=matchMedia('(max-width: 820px)');
+const L=()=>P.length,maxSpread=()=>P.length/2;
+const toView=p=>mode==='two'?Math.floor((p+1)/2):p;
+const firstPage=()=>mode==='two'?Math.max(0,2*cur-1):cur;
+const maxView=()=>mode==='two'?maxSpread():L()-1;
+function setClosed(v){book.classList.toggle('cf',mode==='two'&&v===0);book.classList.toggle('cb',mode==='two'&&v===maxSpread())}
+function render(){
+  if(mode==='two'){hl.innerHTML=pageAt(2*cur-1);hr.innerHTML=pageAt(2*cur)}
+  else{hl.innerHTML='';hr.innerHTML=pageAt(cur)}
+  setClosed(cur);
+  $('#prev').disabled=cur<=0;$('#next').disabled=cur>=maxView();
+  const vis=mode==='one'?[cur]:[2*cur-1,2*cur];
+  const pr=vis.map(j=>P[j]).filter(Boolean);
+  const rp=pr.find(p=>p.k==='rec');
+  const lab={cover:'Cover',back:'Back cover',plate:'Welcome',howto:'Welcome',toc:'Contents',ctoc:'Contents',idx:'Index, A to Z',cooks:'Recipes by cook',notes:'Notes'};
+  let t;
+  if(rp)t=`Recipe ${rno[rp.r.id]} of ${R.length}`;
+  else{const q=pr.find(p=>p.s)||pr.find(p=>lab[p.k])||pr[0];t=q?(q.s?q.s.name:lab[q.k]||''):''}
+  $('#ind').textContent=t;
+  const fp=firstPage();let active=null;
+  S.forEach(s=>{if(at[s.id]!=null&&at[s.id]<=fp+(mode==='two'?1:0)&&fp<specials.idx)active=s.id});
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===active));
+  if(BASE.length)try{history.replaceState(null,'','#page-'+fp)}catch(e){}
+  fit(book);fitTabs();
+}
+function fitTabs(){document.querySelectorAll('.tab').forEach(t=>{let f=14;t.style.fontSize='';while(t.scrollHeight>t.clientHeight+1&&f>8.5){f-=.5;t.style.fontSize=f+'px'}})}
+function fitBase(root){root.querySelectorAll('.pg').forEach(pg=>pg.style.fontSize='')}
+function fit(root){
+  root.querySelectorAll('.pg').forEach(pg=>{
+    const inn=pg.querySelector('.in');if(!inn)return;
+    pg.style.fontSize='';let fs=parseFloat(getComputedStyle(pg).fontSize),n=0;
+    while(inn.scrollHeight>inn.clientHeight+1&&fs>12.5&&n++<30){fs-=.5;pg.style.fontSize=fs+'px'}
+  });
+}
+function turnTo(t){
+  t=Math.max(0,Math.min(maxView(),t));
+  if(t===cur||busy)return;
+  const fwd=t>cur,D=reduce.matches?0:850;
+  if(!D){cur=t;render();return}
+  busy=true;
+  const leaf=document.createElement('div');leaf.className='leaf';
+  let front,back,from=0,to;
+  if(mode==='two'){
+    if(fwd){hr.innerHTML=pageAt(2*t);front=pageAt(2*cur);back=pageAt(2*t-1);leaf.style.left='50%';leaf.style.transformOrigin='left center';to=-180}
+    else{hl.innerHTML=pageAt(2*t-1);front=pageAt(2*cur-1);back=pageAt(2*t);leaf.style.left='0';leaf.style.transformOrigin='right center';to=180}
+    setClosed(t);
+  }else{
+    leaf.style.transformOrigin='left center';
+    if(fwd){hr.innerHTML=pageAt(t);front=pageAt(cur);back='<div class="pg L"></div>';to=-180}
+    else{front=pageAt(t);back='<div class="pg L"></div>';from=-180;to=0}
+  }
+  leaf.innerHTML=`<div class="face f">${front}<div class="sh"></div></div><div class="face b">${back}<div class="sh"></div></div>`;
+  book.appendChild(leaf);fit(leaf);
+  const ease='cubic-bezier(.5,.05,.35,1)';
+  const a=leaf.animate([{transform:`rotateY(${from}deg)`},{transform:`rotateY(${to}deg)`}],{duration:D,easing:ease,fill:'forwards'});
+  const [s1,s2]=leaf.querySelectorAll('.sh');
+  s1.animate([{opacity:0},{opacity:.7}],{duration:D,easing:ease,fill:'forwards'});
+  s2.animate([{opacity:.7},{opacity:0}],{duration:D,easing:ease,fill:'forwards'});
+  a.finished.then(()=>{cur=t;render();leaf.remove();busy=false}).catch(()=>{leaf.remove();busy=false});
+}
+const go=p=>turnTo(toView(p));
+function setMode(){
+  const fp=firstPage(),nm=narrow.matches?'one':'two';
+  mode=nm;stage.classList.toggle('one',nm==='one');
+  cur=toView(fp);if(BASE.length)refresh();else render();
+}
+/* rebuild after data changes, staying on the same recipe */
+function refresh(focusId){
+  const fp=firstPage(),keep=P[fp]&&P[fp].k==='rec'?P[fp].r.id:null;
+  merge();build();
+  const tgt=focusId&&at[focusId]!=null?at[focusId]:keep&&at[keep]!=null?at[keep]:Math.min(fp,L()-1);
+  cur=toView(tgt);render();fillFilters();
+  if(!ov.hidden&&!$('#sbox').hidden)search();
+}
+
+/* ---- search panel ---- */
+const ov=$('#ov'),q=$('#q'),res=$('#res'),fSec=$('#fSec'),fCook=$('#fCook');
+let lastFocus=null;
+function fillFilters(){
+  const sv=fSec.value,cv=fCook.value;
+  fSec.innerHTML='<option value="">Every section</option>'+S.filter(s=>at[s.id]!=null).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  const cooks=[...new Set(R.flatMap(cookNames))].sort((a,b)=>a.localeCompare(b));
+  fCook.innerHTML='<option value="">Every cook</option>'+cooks.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  fSec.value=sv;fCook.value=cv;
+}
+function hilite(t,s){const e=esc(t);if(!s)return e;const re=new RegExp(esc(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');return e.replace(re,m=>`<mark>${m}</mark>`)}
+function search(){
+  const s=q.value.trim(),sl=s.toLowerCase(),fs=fSec.value,fc=fCook.value;
+  let hits=[];
+  R.forEach(r=>{
+    if(fs&&r.s!==fs)return;
+    if(fc&&!cookNames(r).includes(fc))return;
+    let score=s?0:1,snip='';
+    if(s){
+      if(r.title.toLowerCase().includes(sl))score+=5;
+      if((r.by||'').toLowerCase().includes(sl)){score+=2;snip='From the kitchen of '+r.by}
+      const ing=r.ing.find(x=>x[0]!=='§'&&x.toLowerCase().includes(sl));if(ing){score+=3;snip=snip||ing}
+      const st=[...r.steps,...(r.foot||[]),r.note||''].find(x=>x.toLowerCase().includes(sl));if(st){score+=1;if(!snip){const i=st.toLowerCase().indexOf(sl);snip=(i>40?'…':'')+st.slice(Math.max(0,i-40),i+70)+'…'}}
+    }
+    if(score)hits.push({r,score,snip});
+  });
+  if(s)hits.sort((a,b)=>b.score-a.score);else hits.sort((a,b)=>a.r.title.localeCompare(b.r.title));
+  const n=hits.length,shown=hits.slice(0,200);
+  res.innerHTML=n?shown.map(h=>`<li><button data-go="${at[h.r.id]}"><b>${hilite(h.r.title,s)}</b><small>${h.snip?hilite(h.snip,s)+' · ':''}${esc(secOf(h.r.s).name)}, recipe ${rno[h.r.id]}${h.r.by&&!h.snip?' · '+esc(h.r.by):''}</small></button></li>`).join('')+(n>200?`<li class="more">Showing 200 of ${n}. Type a word to narrow it down.</li>`:`<li class="more">${n} recipe${n===1?'':'s'}</li>`):`<li class="empty">Nothing matches${s?` “${esc(s)}”`:''}. Try an ingredient, like rhubarb or hamburger.</li>`;
+}
+function openPanel(kind,opt={}){
+  lastFocus=document.activeElement;ov.hidden=false;
+  if(kind==='search'){$('#ovt').textContent='Search the cookbook';$('#sbox').hidden=false;if(opt.sec!=null){fSec.value=opt.sec;fCook.value='';q.value=''}if(opt.cook!=null){fCook.value=opt.cook;fSec.value='';q.value=''}search();if(opt.sec==null&&opt.cook==null){q.focus();q.select()}else $('#ovx').focus()}
+  else{
+    $('#ovt').textContent='Folded corners';$('#sbox').hidden=true;
+    const list=R.filter(r=>ears.has(r.id));
+    res.innerHTML=list.length?list.map(r=>`<li><button data-go="${at[r.id]}"><b>${esc(r.title)}</b><small>${esc(secOf(r.s).name)}, recipe ${rno[r.id]}</small></button></li>`).join(''):`<li class="empty">No folded corners yet. Tap the top corner of any recipe page to fold it down.</li>`;
+    $('#ovx').focus();
+  }
+}
+function closePanel(){ov.hidden=true;lastFocus&&lastFocus.focus&&lastFocus.focus()}
+q.addEventListener('input',search);fSec.addEventListener('change',search);fCook.addEventListener('change',search);
+$('#ovx').addEventListener('click',closePanel);
+ov.addEventListener('click',e=>{if(e.target===ov)closePanel()});
+
+/* ---- add / edit form ---- */
+const fo=$('#fo'),fm=$('#fm');
+let editing=null;
+function openForm(id){
+  editing=id?R.find(r=>r.id===id):null;
+  const r=editing;
+  $('#fot').textContent=r?'Edit recipe':'Add a recipe';
+  $('#fSecSel').innerHTML=S.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')+'<option value="__new">New category…</option>';
+  const curSec=P[firstPage()]&&P[firstPage()].r?P[firstPage()].r.s:'mains';
+  $('#fTitle').value=r?r.title:'';$('#fBy').value=r?r.by:'';
+  $('#fSecSel').value=r?r.s:curSec;$('#fSecNew').hidden=true;$('#fSecNew').value='';
+  $('#fYield').value=r?r.yield||'':'';$('#fOp').value=r&&r.op?r.op:'';
+  $('#fIng').value=r?r.ing.map(x=>x[0]==='§'?'#'+x.slice(1):x).join('\n'):'';
+  $('#fSteps').value=r?r.steps.join('\n\n'):'';$('#fNote').value=r?r.note||'':'';
+  $('#fDel').hidden=!(r&&r.added);
+  $('#fDel').textContent='Delete recipe';
+  if(r&&r.edited&&!r.added){$('#fDel').hidden=false;$('#fDel').textContent='Undo my edits'}
+  $('#fSecSel').disabled=!!(r&&!r.added);
+  $('#fErr').hidden=true;
+  $('#fNoteSave').textContent=db?'Saved recipes show up for everyone who visits.':'Shared saving isn\'t set up yet, so new recipes are kept on this device only.';
+  fo.hidden=false;$('#fTitle').focus();
+}
+function closeForm(){fo.hidden=true;editing=null}
+$('#fSecSel').addEventListener('change',e=>{$('#fSecNew').hidden=e.target.value!=='__new';if(!$('#fSecNew').hidden)$('#fSecNew').focus()});
+$('#fox').addEventListener('click',closeForm);$('#fCancel').addEventListener('click',closeForm);
+fo.addEventListener('click',e=>{if(e.target===fo)closeForm()});
+async function putDoc(id,data){
+  if(db){await db.doc('recipes/'+id).set(data);DOCS.set(id,data)}
+  else{LOCAL[id]=data;LS.set('fc-local',LOCAL)}
+}
+async function delDoc(id){
+  if(db){await db.doc('recipes/'+id).delete();DOCS.delete(id)}
+  else{delete LOCAL[id];LS.set('fc-local',LOCAL)}
+}
+fm.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const title=$('#fTitle').value.trim();
+  const err=m=>{$('#fErr').textContent=m;$('#fErr').hidden=false};
+  if(!title)return err('Give the recipe a name.');
+  let s=$('#fSecSel').value,sname='';
+  if(s==='__new'){sname=$('#fSecNew').value.trim();if(!sname)return err('Type a name for the new category.');s='c-'+slug(sname)}
+  const ing=$('#fIng').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x[0]==='#'?'§'+x.slice(1).trim():x);
+  const steps=$('#fSteps').value.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);
+  if(!ing.length&&!steps.length)return err('Add at least the ingredients or the directions.');
+  const opv=parseInt($('#fOp').value,10);
+  const data={title,by:$('#fBy').value.trim(),s,yield:$('#fYield').value.trim(),ing,steps,note:$('#fNote').value.trim(),op:isNaN(opv)?null:opv,at:Date.now()};
+  if(sname)data.sname=sname;
+  let id;
+  if(editing&&!editing.added){id='e-'+editing.id;Object.assign(data,{kind:'edit',base:editing.id,s:editing.s,foot:editing.foot||null})}
+  else if(editing&&editing.added){id=editing.id;Object.assign(data,{kind:'add',at:editing.added})}
+  else{id='a-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);data.kind='add'}
+  data.id=id;
+  $('#fSave').disabled=true;
+  try{await putDoc(id,data);closeForm();refresh(editing&&!editing.added?editing.id:id);toast(editing?'Saved your changes':'Added to the book')}
+  catch(x){err(denied(x))}
+  finally{$('#fSave').disabled=false}
+});
+$('#fDel').addEventListener('click',async()=>{
+  const r=editing;if(!r)return;
+  const id=r.added?r.id:'e-'+r.id;
+  if($('#fDel').dataset.sure!==id){$('#fDel').dataset.sure=id;$('#fDel').textContent=r.added?'Tap again to delete':'Tap again to undo';return}
+  delete $('#fDel').dataset.sure;
+  try{await delDoc(id);closeForm();refresh(r.added?null:r.id);toast(r.added?'Recipe deleted':'Back to the original')}
+  catch(x){$('#fErr').textContent=denied(x);$('#fErr').hidden=false}
+});
+
+/* ---- notes ---- */
+const ntimers={};
+async function saveNote(id,text){
+  const data={id,text,at:Date.now()};
+  NOTES[id]=data;
+  const st=()=>document.querySelectorAll(`[data-nstat="${CSS.escape(id)}"]`);
+  try{
+    if(db)await db.doc('notes/'+id).set(data);else LS.set('fc-notes',NOTES);
+    st().forEach(e=>e.textContent=text?(db?'Saved for everyone':'Saved on this device'):'');
+  }catch(x){st().forEach(e=>e.textContent=denied(x))}
+}
+document.addEventListener('input',e=>{
+  const t=e.target.closest&&e.target.closest('[data-note]');if(!t)return;
+  const id=t.dataset.note;
+  document.querySelectorAll(`[data-nstat="${CSS.escape(id)}"]`).forEach(x=>x.textContent='Saving…');
+  clearTimeout(ntimers[id]);ntimers[id]=setTimeout(()=>saveNote(id,t.value),700);
+});
+
+/* ---- toast & copy ---- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2000)}
+function copyRecipe(id){
+  const r=R.find(x=>x.id===id),sc=scale[id]||1;
+  const ing=r.ing.map(x=>{if(x[0]==='§')return '\n'+x.slice(1);const p=parseQ(x);return '- '+(p?fmt(p[0]*sc)+(p[2]?' to '+fmt(p[2]*sc):'')+' '+p[1]:x)});
+  const txt=`${r.title}${r.by?'\nFrom the kitchen of '+r.by:''}${r.yield?'\n'+r.yield:''}\n\nYou'll need\n${ing.join('\n')}\n\nHow to make it\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}${r.foot&&r.foot.length?'\n\n'+r.foot.join('\n'):''}${r.note?'\n\nNote: '+r.note:''}\n\nSetter Family Cookbook${r.op?', page '+r.op:''}`;
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Recipe copied'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}
+}
+
+/* ---- events ---- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){if(!ov.hidden)ov.hidden=true;go(+g.dataset.go);return}
+  const ls=e.target.closest('[data-listsec]');if(ls){openPanel('search',{sec:ls.dataset.listsec});return}
+  const ck0=e.target.closest('[data-cook]');if(ck0){openPanel('search',{cook:ck0.dataset.cook});return}
+  const d=e.target.closest('[data-dog]');
+  if(d){const id=d.dataset.dog;ears.has(id)?ears.delete(id):ears.add(id);saveEars();render();toast(ears.has(id)?'Corner folded':'Corner unfolded');return}
+  const sc=e.target.closest('[data-sc]');
+  if(sc){const i=sc.dataset.sc.lastIndexOf('|');scale[sc.dataset.sc.slice(0,i)]=+sc.dataset.sc.slice(i+1);render();return}
+  const ck=e.target.closest('[data-ck]');
+  if(ck){const k=ck.dataset.ck;checked.has(k)?checked.delete(k):checked.add(k);ck.classList.toggle('ck');ck.setAttribute('aria-pressed',checked.has(k));return}
+  const cp=e.target.closest('[data-copy]');if(cp){copyRecipe(cp.dataset.copy);return}
+  const ed=e.target.closest('[data-edit]');if(ed)openForm(ed.dataset.edit);
+});
+$('#prev').addEventListener('click',()=>turnTo(cur-1));
+$('#next').addEventListener('click',()=>turnTo(cur+1));
+$('#bToc').addEventListener('click',()=>go(specials.toc));
+$('#bSearch').addEventListener('click',()=>openPanel('search'));
+$('#bEars').addEventListener('click',()=>openPanel('ears'));
+$('#bAdd').addEventListener('click',()=>openForm(null));
+$('#bRand').addEventListener('click',()=>{if(!R.length)return;const fp=firstPage();let r,n=0;do{r=R[Math.floor(Math.random()*R.length)]}while(R.length>2&&Math.abs(at[r.id]-fp)<2&&n++<20);go(at[r.id]);toast('Tonight: '+r.title)});
+document.addEventListener('keydown',e=>{
+  if(!fo.hidden){if(e.key==='Escape')closeForm();return}
+  if(!ov.hidden){if(e.key==='Escape')closePanel();return}
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight')turnTo(cur+1);
+  else if(e.key==='ArrowLeft')turnTo(cur-1);
+  else if(e.key==='/'){e.preventDefault();openPanel('search')}
+});
+let sx=null;
+book.addEventListener('pointerdown',e=>{sx=e.target.closest('textarea')?null:e.clientX});
+book.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>60)turnTo(cur+(dx<0?1:-1))});
+narrow.addEventListener('change',setMode);
+let rt,lastW=0,lastH=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=hr.getBoundingClientRect();if(BASE.length&&(Math.abs(r.width-lastW)>2||Math.abs(r.height-lastH)>2)){lastW=r.width;lastH=r.height;refresh()}else{fit(book)}fitTabs()},250)});
+document.fonts&&document.fonts.ready.then(()=>{if(BASE.length)refresh();else fit(book)});
+
+/* ---- start ---- */
+const HM=location.hash.match(/^#page-(\d+)$/);
+mode=narrow.matches?'one':'two';stage.classList.toggle('one',mode==='one');
+merge();build();render();
+async function load(){
+  try{
+    const resp=await fetch('recipes.json');
+    if(!resp.ok)throw new Error(resp.status);
+    const reader=resp.body&&resp.body.getReader?resp.body.getReader():null;
+    let text;
+    if(reader){const parts=[];let got=0;for(;;){const{done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;$('#ind').textContent=`Opening the book… ${Math.round(got/1024)} KB`}
+      const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}text=new TextDecoder().decode(all)}
+    else text=await resp.text();
+    BASE=JSON.parse(text);
+  }catch(e){$('#ind').textContent='The recipes could not load. Try reloading the page.';return}
+  merge();build();
+  cur=HM?toView(Math.min(L()-1,+HM[1])):0;render();fillFilters();
+  connect();
+}
+function denied(x){return 'Could not save. Check your connection and try again.'}
+async function connect(){
+  try{
+    if(!window.FIREBASE_CONFIG||!window.firebase)return;
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    db=firebase.firestore();
+    db.collection('recipes').onSnapshot(snap=>{
+      DOCS=new Map();
+      snap.docs.forEach(x=>{const v=x.data();if(v)DOCS.set(v.id||x.id,v)});
+      refresh();
+    },()=>{});
+    db.collection('notes').onSnapshot(snap=>{
+      const n={};snap.docs.forEach(x=>{const v=x.data();if(v)n[v.id||x.id]=v});
+      Object.keys(ntimers).forEach(k=>{if(NOTES[k])n[k]=NOTES[k]});
+      NOTES=n;
+      const f=document.activeElement;
+      if(!(f&&f.matches&&f.matches('textarea.ntext')))render();
+    },()=>{});
+  }catch(e){db=null}
+}
+load();
+}
+</script>
+</body>
+</html>
