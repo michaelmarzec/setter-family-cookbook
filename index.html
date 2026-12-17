@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Setter Family Cookbook</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='6' width='46' height='54' rx='4' fill='%23f3ead8'/%3E%3Crect x='8' y='4' width='44' height='54' rx='4' fill='%23b3261e'/%3E%3Crect x='8' y='4' width='7' height='54' rx='3' fill='%23861b15'/%3E%3Crect x='21' y='16' width='24' height='14' rx='2' fill='%23f3ead8'/%3E%3Crect x='25' y='21' width='16' height='2.5' fill='%23b3261e'/%3E%3Crect x='25' y='25' width='11' height='2' fill='%23b3261e'/%3E%3C/svg%3E">
 <meta name="description" content="Setter Family Cookbook: the family cookbook, with every recipe from the spiral-bound original plus new family additions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
@@ -320,7 +321,7 @@ function merge(){
   const known=new Set(S.map(s=>s.id));
   adds.forEach(d=>{if(!known.has(d.s)){known.add(d.s);S.push({id:d.s,name:d.sname||d.s,tab:(d.sname||d.s).split(' ')[0],c:'#7a6a55',ic:'jar',blurb:'Added by the family.',custom:1})}});
   const base=BASE.map(r=>{const e=edits.get(r.id);return e?{...r,...pick(e),edited:1}:r});
-  R=[];S.forEach(s=>{R.push(...base.filter(r=>r.s===s.id));R.push(...adds.filter(d=>d.s===s.id).sort((a,b)=>(a.at||0)-(b.at||0)).map(d=>({...pick(d),id:d.id,s:d.s,added:d.at||1,op:d.op||null})))});
+  const ab=(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{sensitivity:'base',numeric:true});R=[];S.forEach(s=>{R.push(...[...base.filter(r=>r.s===s.id),...adds.filter(d=>d.s===s.id).map(d=>({...pick(d),id:d.id,s:d.s,added:d.at||1,op:d.op||null}))].sort(ab))});
 }
 const pick=d=>({title:d.title,by:d.by||'',s:d.s,yield:d.yield||'',ing:d.ing||[],steps:d.steps||[],note:d.note||'',op:d.op??null,foot:d.foot,unsure:d.unsure});
 const secOf=id=>S.find(s=>s.id===id)||{name:id,c:'#777'};
@@ -437,7 +438,7 @@ function renderPage(p,j){
   const side=mode==='one'?'R':(j%2?'L':'R');
   const pn=p.k==='rec'?`<div class="pn">Recipe ${rno[p.r.id]}</div>`:'';
   let b='';
-  if(p.k==='cover')b=`<div class="cloth"><div class="label"><span class="hand" style="font-size:clamp(18px,5cqi,26px);color:var(--soft)">from our kitchen to yours</span><h2>Setter Family Cookbook</h2><p class="hand">Recipes written down<br>so nobody forgets</p></div><div class="emb">Volume one</div></div>`;
+  if(p.k==='cover')b=`<div class="cloth"><div class="label"><h2>Setter Family Cookbook</h2></div></div>`;
   else if(p.k==='back')b=`<div class="cloth"><div class="emb" style="position:static;font-size:clamp(16px,4.4cqi,22px)">Setter Family Cookbook</div></div>`;
   else if(p.k==='plate')b=`<div class="in"><div class="plate"><small>This book belongs to</small><div class="hand">the Setter family</div></div><div class="tbox"><h3 style="text-align:center;border:0;font-size:1.1em;margin-top:0">Take Time for 10 Things</h3><ol class="ttt"><li>Take time to Work -- it is the price of success.</li><li>Take time to Think -- it is the source of power.</li><li>Take time to Play -- it is the secret to youth.</li><li>Take time to Read -- it is the foundation of knowledge.</li><li>Take time to Worship -- it is the highway of reverence and washes the dust of earth from our eyes.</li><li>Take time to Help and Enjoy Friends -- it is the source of happiness.</li><li>Take time to Love -- it is the one sacrament of life.</li><li>Take time to Dream -- it hitches the soul to the stars.</li><li>Take time to Laugh -- it is the singing that helps with life&#x27;s loads.</li><li>Take time to Plan -- it is the secret of being able to have time to take time for the first nine things.</li></ol></div></div>${pn}`;
   else if(p.k==='blank')b=`<div class="in"></div>${pn}`;
